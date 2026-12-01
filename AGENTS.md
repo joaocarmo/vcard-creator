@@ -16,4 +16,4 @@ Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md#checks) and report each resu
 
 - Use the PR template in `.github/PULL_REQUEST_TEMPLATE.md`.
 - List problems you found but did not fix under a "Related, not done" heading in the PR body, each with the file and line.
-- Do not edit `dist/`, `pnpm-lock.yaml` by hand, or the version in `package.json` and `lib/constants.ts`. The release sets the version.
+- Do not edit `dist/`, `pnpm-lock.yaml` or `.github/workflows/actions.lock` by hand, or the version in `package.json` and `lib/constants.ts`. The release sets the version.
