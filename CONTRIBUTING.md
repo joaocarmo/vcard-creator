@@ -32,7 +32,7 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
 - Test names start with "should".
 - A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
-- GitHub Actions are pinned to a commit SHA, with the version in a comment, such as `uses: actions/checkout@<sha> # v7.0.1`.
+- GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
 
 ## Release
 
@@ -59,5 +59,6 @@ A new deprecation gets a `@deprecated` tag that says what to use instead and tha
 
 <!-- References -->
 
+[gh-actions-lock]: https://github.com/github/gh-actions-lock
 [rfc2425]: https://tools.ietf.org/html/rfc2425
 [rfc2426]: https://tools.ietf.org/html/rfc2426
