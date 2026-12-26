@@ -13,7 +13,7 @@ Where things live in the source code, and how a property travels from a method c
 
    If a step throws, nothing is stored.
 
-3. `toString()` writes `BEGIN`, `VERSION`, `PRODID`, `REV` (when no revision was added), each stored property and `END`. `fold()` (`format.ts`) folds each line at 75 octets.
+3. `toString()` writes `BEGIN`, `VERSION`, `PRODID`, `REV` (when no revision was added), `N` and `FN` (when missing), each stored property and `END`. `fold()` (`format.ts`) folds each line at 75 octets.
 
 ## Modules
 

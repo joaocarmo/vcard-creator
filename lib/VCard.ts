@@ -339,13 +339,12 @@ export default class VCard {
           familyName,
           honorificSuffix,
         ]
-        const hasFullName = this.properties.some(
-          (property) => property.key.split(';')[0] === 'FN',
-        )
-
         // A non-string part makes the N input throw first. join() would throw
         // a TypeError on a null-prototype object.
-        if (!hasFullName && parts.every((part) => typeof part === 'string')) {
+        if (
+          !this.findByName('FN') &&
+          parts.every((part) => typeof part === 'string')
+        ) {
           const fullName = parts.filter(Boolean).join(' ').trim()
 
           if (fullName !== '') {
@@ -799,6 +798,12 @@ export default class VCard {
     return this
   }
 
+  private findByName(name: string): StoredProperty | undefined {
+    return this.properties.find(
+      (property) => property.key.split(';')[0] === name,
+    )
+  }
+
   /**
    * Build vCard (.vcf).
    *
@@ -822,8 +827,21 @@ export default class VCard {
       parts.push(`REV:${formatDateTime(new Date())}\r\n`)
     }
 
+    // RFC 2426 requires N and FN in every card
+    // TODO(#156): throw when there is no FN and no company name
+    const required: StoredProperty[] = []
+    if (!this.findByName('N')) {
+      required.push({ element: 'name', key: 'N', value: ';;;;' })
+    }
+    if (!this.findByName('FN')) {
+      // The first ORG component is the company name, already escaped
+      const org = this.findByName('ORG')?.value ?? ''
+      const [company] = /^(?:[^\\;]+|\\.)*/.exec(org)!
+      required.push({ element: 'fullname', key: 'FN', value: company })
+    }
+
     const charsetStr = this.charsetParam()
-    for (const property of this.properties) {
+    for (const property of [...required, ...this.properties]) {
       const prefix = property.group ? `${property.group}.` : ''
       const charset = PROPERTIES[property.element].charset ? charsetStr : ''
       parts.push(
@@ -838,6 +856,10 @@ export default class VCard {
 
   /**
    * Get the vCard text, with CRLF line endings.
+   *
+   * A missing N is written empty. A missing FN is written from the company
+   * name, or empty when there is no company. The next major version throws in
+   * place of the empty FN.
    *
    * @throws VCardException when the deprecated `charset` is invalid
    */

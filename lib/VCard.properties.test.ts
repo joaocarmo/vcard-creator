@@ -372,12 +372,12 @@ describe('addName()', () => {
     expect(vCard.toString()).toContain('\r\nFN:John\r\n')
   })
 
-  it('should not generate FN when all name components are empty', () => {
+  it('should write an empty FN when all name components are empty', () => {
     const vCard = new VCard()
     vCard.addName({})
     const output = vCard.toString()
-    expect(output).toContain('N:;;;;')
-    expect(output).not.toContain('FN:')
+    expect(output).toContain('\r\nN:;;;;\r\n')
+    expect(output).toContain('\r\nFN:\r\n')
   })
 
   // Matches the property name exactly, with an optional group
