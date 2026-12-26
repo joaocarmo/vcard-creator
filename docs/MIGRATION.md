@@ -20,6 +20,8 @@ These members work in v1. The next major version removes them ([#156][issue-156]
 | `addJobtitle()`                                    | `addJobTitle()`                                                                   |
 | The `Element` type                                 | Nothing. It is an internal key list, and no method takes or returns it.           |
 
+A card without a name, a full name or a company gets an empty `FN:` in v1. In the next major version, `toString()` throws for such a card.
+
 ## From v0.x to v1
 
 The [v0.11.0 README][readme-v0.11] documents the old API.

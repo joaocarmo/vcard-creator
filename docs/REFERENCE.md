@@ -16,6 +16,7 @@ The rules that apply across methods. Your editor shows the rules of each method.
 - Lines end with CRLF (`\r\n`), as [RFC 2425][rfc2425] requires.
 - Lines longer than 75 octets are folded. Folding never splits a UTF-8 character.
 - `VERSION`, `PRODID` and `REV` are added for you. `REV` is the time `toString()` runs, in UTC, unless you set it with `addRevision()`.
+- `N` and `FN` are added when missing, because RFC 2426 requires them. `N` is empty. `FN` is the company name, or empty when there is no company.
 
 ## Text values
 

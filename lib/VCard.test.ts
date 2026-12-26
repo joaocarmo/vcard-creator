@@ -88,6 +88,64 @@ describe('PRODID', () => {
   })
 })
 
+describe('required properties', () => {
+  // The N and FN lines of the output, with or without a group
+  const nameLines = (vCard: VCard) =>
+    vCard
+      .toString()
+      .split('\r\n')
+      .filter((line) => /^(?:[A-Za-z0-9-]+\.)?F?N[;:]/.test(line))
+
+  it.each<[string, (c: VCard) => unknown, string[]]>([
+    ['an empty card', () => {}, ['N:;;;;', 'FN:']],
+    ['a company', (c) => c.addCompany({ name: 'Acme' }), ['N:;;;;', 'FN:Acme']],
+    [
+      'a company with a department',
+      (c) => c.addCompany({ name: 'Acme', department: 'Dev' }),
+      ['N:;;;;', 'FN:Acme'],
+    ],
+    [
+      'a company name with a semicolon',
+      (c) => c.addCompany({ name: 'Acme; Corp', department: 'Dev' }),
+      ['N:;;;;', 'FN:Acme\\; Corp'],
+    ],
+    [
+      'a company name that ends in a backslash',
+      (c) => c.addCompany({ name: 'Acme\\', department: 'Dev' }),
+      ['N:;;;;', 'FN:Acme\\\\'],
+    ],
+    ['a full name', (c) => c.addFullName('Acme'), ['N:;;;;', 'FN:Acme']],
+    ['an empty name', (c) => c.addName({}), ['FN:', 'N:;;;;']],
+    [
+      'an empty name and a company',
+      (c) => c.addName({}).addCompany({ name: 'Acme' }),
+      ['FN:Acme', 'N:;;;;'],
+    ],
+    [
+      'custom N and FN properties',
+      (c) =>
+        c
+          .addCustomProperty({ name: 'N', value: 'Doe;;;;', group: 'item1' })
+          .addCustomProperty({
+            name: 'FN',
+            value: 'Doe',
+            params: 'LANGUAGE=en',
+          }),
+      ['item1.N:Doe;;;;', 'FN;LANGUAGE=en:Doe'],
+    ],
+  ])('should write N and FN once for %s', (_, add, lines) => {
+    const vCard = new VCard()
+    add(vCard)
+    expect(nameLines(vCard)).toEqual(lines)
+  })
+
+  it('should not store the added N and FN', () => {
+    const vCard = new VCard()
+    vCard.toString()
+    expect(vCard.getProperties()).toEqual([])
+  })
+})
+
 describe('Metadata getters', () => {
   it('should return default content type', () => {
     const vCard = new VCard()
