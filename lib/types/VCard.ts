@@ -61,22 +61,22 @@ export type EmailType = 'internet' | 'pref' | 'work' | 'home'
 export type UrlType = 'work' | 'home'
 
 export interface NameOptions {
-  /** Given name (e.g., "John") */
+  /** Given name, such as "John" */
   givenName?: string
-  /** Family name (e.g., "Doe") */
+  /** Family name, such as "Doe" */
   familyName?: string
   /** Additional/middle names */
   additionalNames?: string
-  /** Honorific prefix (e.g., "Dr.", "Mr.") */
+  /** Honorific prefix, such as "Dr." or "Mr." */
   honorificPrefix?: string
-  /** Honorific suffix (e.g., "Jr.", "PhD") */
+  /** Honorific suffix, such as "Jr." or "PhD" */
   honorificSuffix?: string
 }
 
 export interface AddressOptions {
   /** Post office box */
   postOfficeBox?: string
-  /** Extended address (e.g., apartment, suite) */
+  /** Extended address, such as an apartment or suite */
   extended?: string
   /** Street address */
   street?: string
@@ -149,13 +149,13 @@ export type KeyOptions =
   | { url: string; key?: never; text?: never; mime?: never }
   | {
       /** Key as text, such as an ASCII-armored PGP key. Escaped like other text values: line breaks are written as `\n` */ text: string
-      /** Key type (e.g., 'PGP', 'X509'). Defaults to 'PGP'. Leading and trailing whitespace (space, tab, CR, LF) is removed. A value with `;`, `:` or `,` is quoted. A `"` or a control character other than tab inside the value throws */ mime?: string
+      /** Key type, such as 'PGP' or 'X509'. Defaults to 'PGP'. Leading and trailing whitespace (space, tab, CR, LF) is removed. A value with `;`, `:` or `,` is quoted. A `"` or a control character other than tab inside the value throws */ mime?: string
       url?: never
       key?: never
     }
   | {
       /** Base64-encoded public key data. Spaces, tabs, CR and LF are removed. Any other character outside the base64 alphabet throws */ key: string
-      /** Key type (e.g., 'PGP', 'X509'). Defaults to 'PGP'. Leading and trailing whitespace (space, tab, CR, LF) is removed. A value with `;`, `:` or `,` is quoted. A `"` or a control character other than tab inside the value throws */ mime?: string
+      /** Key type, such as 'PGP' or 'X509'. Defaults to 'PGP'. Leading and trailing whitespace (space, tab, CR, LF) is removed. A value with `;`, `:` or `,` is quoted. A `"` or a control character other than tab inside the value throws */ mime?: string
       url?: never
       text?: never
     }
@@ -174,12 +174,12 @@ export interface LabelOptions {
 }
 
 export interface CustomPropertyOptions {
-  /** Property name (automatically uppercased). Only letters, digits and `-`. `BEGIN`, `END`, `VERSION`, `PRODID` and `REV` throw (the check ignores case) */
+  /** Property name, written in upper case. Only letters, digits and `-`. `BEGIN`, `END`, `VERSION`, `PRODID` and `REV` throw (the check ignores case) */
   name: string
-  /** Property value (NOT automatically escaped: the caller is responsible for escaping). A control character other than tab throws */
+  /** Property value, written as given: escape `\`, `;` and `,` yourself. A control character other than tab throws */
   value: string
-  /** Optional parameters (e.g., 'TYPE=work'): `name=value` pairs separated by `;`, values separated by `,`. A value with `;`, `:` or `,` must be in double quotes */
+  /** Optional parameters, such as 'TYPE=work': `name=value` pairs separated by `;`, values separated by `,`. A value with `;`, `:` or `,` must be in double quotes */
   params?: string
-  /** Optional group prefix for property grouping (e.g., 'item1'). Only letters, digits and `-`. An empty group writes no prefix */
+  /** Optional group prefix for property grouping, such as 'item1'. Only letters, digits and `-`. An empty group writes no prefix */
   group?: string
 }

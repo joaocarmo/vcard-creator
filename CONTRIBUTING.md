@@ -1,6 +1,6 @@
 # Contributing
 
-Use the Node.js version in `.nvmrc` (Node.js 26): the unit tests use its built-in `Temporal`. Install [pnpm](https://pnpm.io/installation), which Node.js 25 and later no longer include, then run `pnpm install`.
+Use the Node.js version in `.nvmrc` (Node.js 26): the unit tests use its built-in `Temporal`. Install [pnpm](https://pnpm.io/installation), then run `pnpm install`.
 
 ## Checks
 
@@ -16,9 +16,9 @@ pnpm type-check
 pnpm pretty
 ```
 
-`pnpm test:unit` runs the unit tests without coverage, so a filtered run such as `pnpm test:unit lib/index.test.ts` works.
+To run some of the unit tests, use `pnpm test:unit`, which skips coverage: `pnpm test:unit lib/index.test.ts`.
 
-CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows and the next major's minimum. `tsconfig.build.json` targets ES2022 so that `dist/` runs there.
+CI runs the smoke test on Node.js 18 (the minimum in `engines`) and 22 (the minimum from the next major version). `tsconfig.build.json` targets ES2022 so that `dist/` runs there.
 
 ## Design rules
 
@@ -29,7 +29,7 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
   - minor: new API, or a deprecation;
   - major: a removal. Deprecate first, and add the removal to the next-major tracking issue.
 - Code, comments and commit messages use American English. Docs, PRs and issues use British English, short sentences and digits for quantities.
-- A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
+- A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. Put the reason for leaving something out in the commit or PR.
 - Test names start with "should".
 - A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
 - GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
@@ -39,8 +39,8 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
 The release tag is the only source of the version. On `main`, `package.json` and `LIB_VERSION` stay at `0.0.0-development`.
 
 1. Create a GitHub release on `main` with tag `vX.Y.Z` and publish it. A tag on another branch fails the workflow. A pre-release publishes with the npm dist-tag `next`, a release with `latest`.
-2. The `Publish` workflow runs all checks on the tagged commit, writes the version from the tag into `package.json` and `LIB_VERSION`, builds and publishes to npm. It removes the `prepare` script before it publishes, so the package on npm does not set up Git hooks.
-3. Check the workflow run and the version on npm. If the publish step fails for an external reason, use "Re-run failed jobs": it runs on the same commit. If a check fails, fix it on `main` and release a new version.
+2. The `Publish` workflow runs all checks on the tagged commit, writes the version from the tag into `package.json` and `LIB_VERSION`, builds and publishes to npm. Before it publishes, it removes the `prepare` script, which sets up Git hooks.
+3. Check the workflow run and the version on npm. If the publish step fails for an external reason, use "Re-run failed jobs". If a check fails, fix it on `main` and release a new version.
 
 ## Documentation
 
@@ -49,11 +49,15 @@ Each fact lives in 1 place:
 - JSDoc and the option types in `lib/types/VCard.ts`: what a method writes and the rules for its options. Editors show them.
 - `docs/REFERENCE.md`: rules that apply to more than 1 method, such as escaping, parameters and errors.
 - `docs/MIGRATION.md`: breaking changes and deprecated members, with what to use instead.
-- `README.md`: what the library does, installation, a quick start and the method list. It links to the rest.
+- `README.md`: what the library does, installation, a quick start and the method list.
 
 Markdown files keep link references at the end, after a `<!-- References -->` comment, and use no em dashes.
 
-A new deprecation gets a `@deprecated` tag that says what to use instead and that the next major version removes it, a row in `docs/MIGRATION.md` and an entry in the next-major tracking issue.
+A new deprecation needs:
+
+- a `@deprecated` tag that says what to use instead and that the next major version removes it;
+- a row in `docs/MIGRATION.md`;
+- an entry in the next-major tracking issue.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes the source layout and how a property is added.
 

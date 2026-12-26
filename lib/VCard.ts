@@ -502,8 +502,8 @@ export default class VCard {
   }
 
   /**
-   * Add social profile.
-   * Emits both X-SOCIALPROFILE (iOS/macOS) and IMPP (RFC 4770) for cross-platform compatibility.
+   * Add social profile. Writes X-SOCIALPROFILE for Apple apps and IMPP (RFC
+   * 4770) for other apps.
    *
    * @link   https://tools.ietf.org/html/rfc4770#section-1
    * @throws VCardException
@@ -688,15 +688,16 @@ export default class VCard {
   }
 
   /**
-   * Add a custom property. Use this for non-standard X- properties
-   * or any property not covered by the built-in methods.
+   * Add a custom property: one that has no built-in method, such as an `X-`
+   * property, or one that needs a group or extra parameters.
    *
-   * NOTE: Values are NOT automatically escaped. If your value contains
-   * special characters (semicolons, commas, backslashes), you are
-   * responsible for escaping them. A control character other than tab,
-   * such as a line break, throws. `name` and `group` may contain only
-   * letters, digits and `-`. The names `BEGIN`, `END`, `VERSION`, `PRODID`
-   * and `REV` throw. The check ignores case. Use `addRevision()` to set `REV`.
+   * The value is written as given, so escape `\`, `;` and `,` yourself. A
+   * control character other than tab, such as a line break, throws.
+   *
+   * `name` and `group` may contain only letters, digits and `-`. The names
+   * `BEGIN`, `END`, `VERSION`, `PRODID` and `REV` throw. The check ignores
+   * case. Use `addRevision()` to set `REV`.
+   *
    * `params` must be `name=value` pairs separated by `;`. Put a value with
    * `;`, `:` or `,` in double quotes. A bare parameter, such as `WORK`,
    * throws.

@@ -5,12 +5,12 @@
 
 Create vCard 3.0 contacts (`.vcf` files) in Node.js and the browser.
 
-- Writes vCard 3.0 as defined in [RFC 2426][rfc2426]: escaping, line folding and CRLF line endings are done for you.
+- Writes vCard 3.0 as defined in [RFC 2426][rfc2426], and handles escaping, line folding and CRLF line endings for you.
 - Checks every input and throws a clear `VCardException` instead of writing a broken file.
 - Writes the forms that contacts apps read, such as Apple's `X-SOCIALPROFILE` and property groups.
-- Ships TypeScript types. Has no dependencies.
+- Includes TypeScript types and has no dependencies.
 
-It is based on _jeroendesloovere_'s [vCard][jeroendesloovere] for PHP.
+Based on _jeroendesloovere_'s [vCard][jeroendesloovere] for PHP.
 
 ## Installation
 
@@ -63,7 +63,7 @@ Each `add*()` method returns the card, so calls chain. `addName()` also writes `
 
 ## Saving the file
 
-`toString()` returns the text. The library never writes files. Save the text in Node.js:
+The library never writes files. Save the text from `toString()` in Node.js:
 
 ```js
 import { writeFileSync } from 'node:fs'
@@ -90,7 +90,7 @@ Use `getContentType()` (`text/vcard`) as the type. With `text/plain`, Safari on 
 
 ## API at a glance
 
-Each method adds 1 vCard property. Your editor shows the options and rules of each method. "Once" methods throw a `VCardException` on a second call.
+Your editor shows the options and rules of each method. A method marked "once" throws a `VCardException` on a second call.
 
 | Method                | Property                     | Calls    |
 | --------------------- | ---------------------------- | -------- |
@@ -118,7 +118,7 @@ Each method adds 1 vCard property. Your editor shows the options and rules of ea
 | `addUid()`            | `UID`                        | once     |
 | `addSortString()`     | `SORT-STRING`                | once     |
 | `addRevision()`       | `REV`                        | once     |
-| `addCustomProperty()` | any other property           | repeated |
+| `addCustomProperty()` | the name you pass            | repeated |
 
 Other methods:
 
@@ -152,8 +152,8 @@ try {
 
 ## Learn more
 
-- [Reference](docs/REFERENCE.md): escaping, input rules, images, custom properties and groups, and error messages.
-- [Migration guide](docs/MIGRATION.md): upgrading from v0.x, and the deprecated members that the next major version removes.
+- [Reference](docs/REFERENCE.md): escaping, input rules, images, custom properties and errors.
+- [Migration guide](docs/MIGRATION.md): upgrading from v0.x, and deprecated members.
 - [Contributing](CONTRIBUTING.md): setup, tests and releases. [Architecture](ARCHITECTURE.md): how the source is organised.
 
 ## Licence
