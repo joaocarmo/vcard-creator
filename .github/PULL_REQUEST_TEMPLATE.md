@@ -1,8 +1,8 @@
-<!-- Thank you for your contribution ! -->
+<!-- Thank you for your contribution! -->
 
 ### Request type
 
-<!-- (add an `x` to `[ ]` if applicable and the issue number if available) -->
+<!-- Add an `x` to `[ ]` if applicable, and the issue number if available -->
 
 - [ ] Chore
 - [ ] Feature
@@ -13,20 +13,12 @@
 
 ### Summary
 
-<!-- Please replace {Please write here ...} with something useful -->
-
-{Please write here what's the main purpose of this PR}
+<!-- What is the main purpose of this PR? -->
 
 ### Change description
 
-<!-- Please replace {Please write here ...} with something useful -->
+<!-- What changes? -->
 
-{Please write here a summary of the change}
+### Checklist
 
-### Check lists
-
-<!-- (add an `x` to `[ ]` if applicable) -->
-
-- [ ] Tests passed
-- [ ] Coding style respected
 - [ ] Checks in [CONTRIBUTING.md](https://github.com/joaocarmo/vcard-creator/blob/main/CONTRIBUTING.md) passed
