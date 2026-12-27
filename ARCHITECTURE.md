@@ -45,7 +45,7 @@ Each module in `lib/` has 1 job:
 - `VCard` tests:
   - `VCard.test.ts`: the class itself, such as output, charset, `concat()` and grouping.
   - `VCard.properties.test.ts`: what each `add*()` method writes (property name, parameters and value type), plus behaviour that only that method has.
-  - `VCard.input.test.ts`: checks that run over every input of every `add*()` method. 1 table, `cases`, lists the inputs of each method.
+  - `VCard.input.test.ts`: checks that run over every input of every `add*()` method. 1 table, `cases`, lists the inputs of each method. Random strings from [fast-check](https://fast-check.dev) also go through every string input, to check that no value adds a property, a parameter or a component. A failure prints the smallest failing string and the seed that repeats it.
 - Test fixtures live in `test/fixtures/`. Import them from `test/fixtures/index.ts`.
 - Shared test setup lives in `test/helpers.ts`: `freezeTime()` fixes the clock for a suite, and `addMethods` lists the public `add*()` methods for the guard tests.
 - The functional test lives in `test/functional/`. It tests the built package in `dist/`, with its own Vitest config (`vitest.functional.config.ts`).
