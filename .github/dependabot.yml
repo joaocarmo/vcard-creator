@@ -10,7 +10,7 @@ updates:
       default-days: 7
     groups:
       github-actions:
-        patterns: ['*']
+        update-types: ['minor', 'patch']
   # Maintain dependencies for npm packages
   - package-ecosystem: 'npm'
     directory: '/'
@@ -19,8 +19,8 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      dev-dependencies:
-        dependency-type: 'development'
+      npm:
+        update-types: ['minor', 'patch']
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']

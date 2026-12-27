@@ -110,3 +110,17 @@ jobs:
         run: node test/smoke/node.mjs
         env:
           NODE_MAJOR: ${{ matrix.node-version }}
+
+  # The ruleset requires this job, so a change to the jobs above needs no change there
+  check:
+    # Without this, a failed job would skip the check, and GitHub counts a skipped check as passed
+    if: always()
+    needs: [lint, test, smoke]
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Require every job to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<<"$NEEDS"
