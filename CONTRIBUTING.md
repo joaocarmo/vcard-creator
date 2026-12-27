@@ -4,19 +4,19 @@ Use the Node.js version in `.nvmrc` (Node.js 26): the unit tests use its built-i
 
 ## Checks
 
-Run these before you open a PR. CI runs the same checks.
+Run `pnpm check` before you open a PR. It runs the same checks as CI, in this order:
 
 ```sh
+pnpm lint             # oxlint; pnpm lint:fix fixes what it can
+pnpm pretty           # oxfmt; pnpm pretty:fix formats every file
+pnpm type-check
 pnpm build
 pnpm test:coverage    # unit tests; coverage of lib/ must stay at 100%
 pnpm test:functional  # type checks and runs the test against dist/
 pnpm test:smoke       # runs dist/ with plain node
-pnpm lint
-pnpm type-check
-pnpm pretty
 ```
 
-To run some of the unit tests, use `pnpm test:unit`, which skips coverage: `pnpm test:unit lib/index.test.ts`.
+To run some of the unit tests, use `pnpm test`, which skips coverage: `pnpm test lib/index.test.ts`.
 
 CI runs the smoke test on Node.js 18 (the minimum in `engines`) and 22 (the minimum from the next major version). `tsconfig.build.json` targets ES2022 so that `dist/` runs there.
 
@@ -31,7 +31,7 @@ CI runs the smoke test on Node.js 18 (the minimum in `engines`) and 22 (the mini
 - Code, comments and commit messages use American English. Docs, PRs and issues use British English, short sentences and digits for quantities.
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. Put the reason for leaving something out in the commit or PR.
 - Test names start with "should".
-- A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
+- A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm. `pnpm-workspace.yaml` makes pnpm reject a version that is less than 1 day old, or that has weaker proof of origin than an earlier version.
 - GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
 
 ## Release

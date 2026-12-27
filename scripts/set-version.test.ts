@@ -9,7 +9,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { check, resolveConfig } from 'prettier'
+import { format } from 'oxfmt'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 const files = ['scripts/set-version.mjs', 'package.json', 'lib/constants.ts']
@@ -58,11 +58,10 @@ describe('set-version', () => {
     run('v9.8.7')
 
     const after = read('package.json')
-    const filepath = join(repoRoot, 'package.json')
+    const config = readFileSync(join(repoRoot, '.oxfmtrc.json'), 'utf8')
+    const { code } = await format('package.json', after, JSON.parse(config))
     expect(JSON.parse(after)).toEqual({ ...before, version: '9.8.7' })
-    expect(
-      await check(after, { ...(await resolveConfig(filepath)), filepath }),
-    ).toBe(true)
+    expect(code).toBe(after)
   })
 
   it.each(['1.2', 'vx.y.z', '01.2.3', '1.2.3+build.5', ''])(

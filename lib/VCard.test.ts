@@ -88,14 +88,14 @@ describe('PRODID', () => {
   })
 })
 
-describe('required properties', () => {
-  // The N and FN lines of the output, with or without a group
-  const nameLines = (vCard: VCard) =>
-    vCard
-      .toString()
-      .split('\r\n')
-      .filter((line) => /^(?:[A-Za-z0-9-]+\.)?F?N[;:]/.test(line))
+// The N and FN lines of the output, with or without a group
+const nameLines = (vCard: VCard) =>
+  vCard
+    .toString()
+    .split('\r\n')
+    .filter((line) => /^(?:[A-Za-z0-9-]+\.)?F?N[;:]/.test(line))
 
+describe('required properties', () => {
   it.each<[string, (c: VCard) => unknown, string[]]>([
     ['an empty card', () => {}, ['N:;;;;', 'FN:']],
     ['a company', (c) => c.addCompany({ name: 'Acme' }), ['N:;;;;', 'FN:Acme']],
@@ -339,14 +339,14 @@ describe('getCharsetString()', () => {
   })
 })
 
+function createCard(givenName: string, familyName: string): VCard {
+  return new VCard()
+    .addName({ givenName, familyName })
+    .addEmail({ address: `${givenName.toLowerCase()}@example.com` })
+}
+
 describe('concat()', () => {
   freezeTime()
-
-  function createCard(givenName: string, familyName: string): VCard {
-    return new VCard()
-      .addName({ givenName, familyName })
-      .addEmail({ address: `${givenName.toLowerCase()}@example.com` })
-  }
 
   describe('static concat()', () => {
     it('should combine two cards into a multi-contact string', () => {

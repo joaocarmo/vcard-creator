@@ -204,6 +204,9 @@ export function formatDateTime(date: Date): string {
   return Date.prototype.toISOString.call(date).replace(/\.\d{3}Z$/, 'Z')
 }
 
+// The structured and list pipelines write RFC `text` values
+const toRfcType = (type: ValueType) => (type.startsWith('text') ? 'text' : type)
+
 /**
  * Build a property key, such as `TEL;TYPE=WORK,VOICE`, from a name and
  * structured parameters. Structured parameter values are quoted here. Raw
@@ -223,9 +226,6 @@ export function buildKey({
   label,
 }: BuildKeyOptions): string {
   const parts = [name]
-  // The structured and list pipelines write RFC `text` values
-  const toRfcType = (type: ValueType) =>
-    type.startsWith('text') ? 'text' : type
   const rfcType = toRfcType(valueType)
 
   if (rfcType !== toRfcType(defaultType)) {

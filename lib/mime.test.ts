@@ -100,7 +100,7 @@ describe('isValidMimeType()', () => {
   })
 
   it('should store MIME_TYPES sorted', () => {
-    expect([...MIME_TYPES]).toEqual([...MIME_TYPES].sort())
+    expect([...MIME_TYPES]).toEqual([...MIME_TYPES].toSorted())
   })
 })
 

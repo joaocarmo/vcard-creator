@@ -298,27 +298,27 @@ const cases: Record<AddMethod, MethodCases> = {
 const entries = Object.entries(cases) as [AddMethod, MethodCases][]
 
 it('should cover every public add*() method', () => {
-  expect(Object.keys(cases).sort()).toEqual([...addMethods].sort())
+  expect(Object.keys(cases).toSorted()).toEqual([...addMethods].toSorted())
 })
 
-describe('line breaks in every string input', () => {
-  // Runs `call` on a fresh card. Returns the output, or null when the call
-  // threw a VCardException and stored nothing.
-  const outputOrReject = (call: StringCall, s: string): string | null => {
-    const vCard = new VCard()
+// Runs `call` on a fresh card. Returns the output, or null when the call
+// threw a VCardException and stored nothing.
+const outputOrReject = (call: StringCall, s: string): string | null => {
+  const vCard = new VCard()
 
-    try {
-      call(vCard, s)
-    } catch (error) {
-      expect(error).toBeInstanceOf(VCardException)
-      expect((error as VCardException).message).toMatch(MESSAGE_STYLE)
-      expect(vCard.getProperties()).toEqual([])
-      return null
-    }
-
-    return vCard.toString()
+  try {
+    call(vCard, s)
+  } catch (error) {
+    expect(error).toBeInstanceOf(VCardException)
+    expect((error as VCardException).message).toMatch(MESSAGE_STYLE)
+    expect(vCard.getProperties()).toEqual([])
+    return null
   }
 
+  return vCard.toString()
+}
+
+describe('line breaks in every string input', () => {
   it.each(entries)(
     'should escape or reject line breaks in %s()',
     (_, { strings }) => {
@@ -437,7 +437,7 @@ describe('non-string input', () => {
     expect(vCard.getProperties()).toEqual([])
   }
 
-  describe.each(values)('with %s', (_, value) => {
+  describe.each(values)('with %s', (_label, value) => {
     it.each(entries)(
       'should throw in every required input of %s()',
       (_, { required }) => {

@@ -1,7 +1,0 @@
-# Build
-dist/
-coverage/
-*lock*
-
-# Claude Code local files
-.claude/

@@ -10,9 +10,9 @@ import {
 import VCardException from './VCardException.js'
 import type { BuildKeyOptions } from './format.js'
 
-describe('quoteParamValue()', () => {
-  const quote = (value: unknown) => quoteParamValue({ value: value as string })
+const quote = (value: unknown) => quoteParamValue({ value: value as string })
 
+describe('quoteParamValue()', () => {
   it('should keep simple values as they are', () => {
     expect(quote('X')).toEqual('X')
   })
@@ -82,9 +82,9 @@ describe('formatDateTime()', () => {
   })
 })
 
-describe('escapeText()', () => {
-  const escape = (text: string) => escapeText({ value: text, label: 'Note' })
+const escape = (text: string) => escapeText({ value: text, label: 'Note' })
 
+describe('escapeText()', () => {
   it.each([undefined, null, 42, {}])(
     'should throw on a non-string value (%s)',
     (value) => {
@@ -300,16 +300,16 @@ describe('resolveType()', () => {
   })
 })
 
-describe('buildKey()', () => {
-  const key = (options: Partial<BuildKeyOptions> = {}) =>
-    buildKey({
-      name: 'X',
-      valueType: 'text',
-      defaultType: 'text',
-      label: 'X',
-      ...options,
-    })
+const key = (options: Partial<BuildKeyOptions> = {}) =>
+  buildKey({
+    name: 'X',
+    valueType: 'text',
+    defaultType: 'text',
+    label: 'X',
+    ...options,
+  })
 
+describe('buildKey()', () => {
   it('should write the name alone without parameters', () => {
     expect(key()).toBe('X')
   })
