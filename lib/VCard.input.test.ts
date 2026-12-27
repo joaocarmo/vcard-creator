@@ -1,4 +1,5 @@
 import { runInNewContext } from 'node:vm'
+import * as fc from 'fast-check'
 import VCard from './VCard.js'
 import VCardException from './VCardException.js'
 import type {
@@ -368,6 +369,85 @@ describe('line breaks in every string input', () => {
         const unfolded = output.replace(/\r\n /g, '')
         expect(unfolded).toContain('a\\nb')
         expect(unfolded).not.toContain(char)
+      }
+    },
+  )
+})
+
+// Reads a card as a parser does: 1 [head, value] pair per property. The head
+// is the name and the parameters. Sorted, because an empty name moves FN.
+const parseCard = (output: string): [head: string, value: string][] => {
+  const card = output.replace(/\r\n$/, '')
+  for (const line of card.split('\r\n')) {
+    // Some parsers read each of these as a line break
+    // oxlint-disable-next-line no-control-regex
+    expect(line).not.toMatch(/[\r\n\x0B\x0C\x85\u{2028}\u{2029}]/u)
+    expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75)
+  }
+
+  return card
+    .replace(/\r\n /g, '')
+    .split('\r\n')
+    .toSorted()
+    .map((line) => {
+      const [head] = /^(?:"[^"]*"|[^":])*/.exec(line)!
+      expect(line[head.length]).toBe(':')
+      return [head, line.slice(head.length + 1)]
+    })
+}
+
+// The head without its parameter values
+const headStructure = (head: string) =>
+  head.replace(/"[^"]*"/g, '').replace(/=[^;,]*/g, '=')
+
+// The unescaped separators of a text value
+const textStructure = (value: string) =>
+  value.replace(/\\[\\;,n]/g, '').replace(/[^\\;,]/g, '')
+
+const randomString = (unit: 'binary' | fc.Arbitrary<string>) =>
+  fc.string({ unit, maxLength: 100, size: 'max' })
+
+describe('random strings in every string input', () => {
+  const separators = [';', ':', ',', '=', '\\', ' ', '\t', 'n', 'X-INJECTED:1']
+  const lineBreaks = ['\r', '\n', '\r\n', '\x0B', '\x0C', '\x85', '\u{2028}']
+  // Raw values reject line breaks and parameters reject double quotes, so
+  // most strings must have neither to reach the output.
+  const hostile = fc.oneof(
+    randomString(fc.constantFrom(...separators)),
+    randomString(fc.constantFrom(...separators, ...lineBreaks, '"')),
+    randomString('binary'),
+  )
+
+  it.each(entries.filter(([, { strings: calls }]) => calls.length > 0))(
+    'should keep the structure of the card in %s()',
+    async (method, { strings: calls, text }) => {
+      for (const call of calls) {
+        const expected = parseCard(outputOrReject(call, '')!)
+        await fc.assert(
+          fc.property(hostile, (s) => {
+            const output = outputOrReject(call, s)
+            if (output === null) return
+
+            const actual = parseCard(output)
+            expect(actual).toHaveLength(expected.length)
+            for (const [i, [head, value]] of actual.entries()) {
+              const [expectedHead, expectedValue] = expected[i]
+              // 1 input is a parameter or a value, so it cannot change both
+              expect(head === expectedHead || value === expectedValue).toBe(
+                true,
+              )
+
+              // The caller chooses this name and these parameters
+              if (method !== 'addCustomProperty') {
+                expect(headStructure(head)).toBe(headStructure(expectedHead))
+              }
+              // A URI can contain any separator
+              if (text && !head.includes('VALUE=uri')) {
+                expect(textStructure(value)).toBe(textStructure(expectedValue))
+              }
+            }
+          }),
+        )
       }
     },
   )
