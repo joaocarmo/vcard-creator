@@ -13,6 +13,7 @@
     "no-empty": "error",
     "no-fallthrough": "error",
     "no-prototype-builtins": "error",
+    "no-redeclare": "error",
     "no-regex-spaces": "error",
     "no-var": "error",
     "prefer-const": "error",
