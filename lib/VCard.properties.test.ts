@@ -299,8 +299,8 @@ const mappings: [string, (c: VCard) => unknown, string][] = [
 
 describe('property mapping', () => {
   it('should cover every public add*() method', () => {
-    expect([...new Set(mappings.map(([method]) => method))].sort()).toEqual(
-      [...addMethods].sort(),
+    expect([...new Set(mappings.map(([method]) => method))].toSorted()).toEqual(
+      [...addMethods].toSorted(),
     )
   })
 
@@ -347,6 +347,13 @@ describe('addFullName()', () => {
   })
 })
 
+// Matches the property name exactly, with an optional group
+const fnLines = (vCard: VCard) =>
+  vCard
+    .toString()
+    .split('\r\n')
+    .filter((line) => /^(?:[A-Za-z0-9-]+\.)?FN[;:]/.test(line))
+
 describe('addName()', () => {
   it('should generate FN from the name components', () => {
     const vCard = new VCard()
@@ -379,13 +386,6 @@ describe('addName()', () => {
     expect(output).toContain('\r\nN:;;;;\r\n')
     expect(output).toContain('\r\nFN:\r\n')
   })
-
-  // Matches the property name exactly, with an optional group
-  const fnLines = (vCard: VCard) =>
-    vCard
-      .toString()
-      .split('\r\n')
-      .filter((line) => /^(?:[A-Za-z0-9-]+\.)?FN[;:]/.test(line))
 
   it('should not generate FN when a custom FN property exists', () => {
     const vCard = new VCard()

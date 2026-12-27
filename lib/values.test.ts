@@ -2,10 +2,10 @@ import { VALUE_PIPELINES } from './values.js'
 import VCardException from './VCardException.js'
 import type { ValueType } from './properties.js'
 
-describe('VALUE_PIPELINES', () => {
-  const run = (type: ValueType, value: unknown, label = 'Label') =>
-    VALUE_PIPELINES[type](value, label)
+const run = (type: ValueType, value: unknown, label = 'Label') =>
+  VALUE_PIPELINES[type](value, label)
 
+describe('VALUE_PIPELINES', () => {
   describe('text', () => {
     it('should escape the value', () => {
       expect(run('text', 'a;b,c\\d\ne')).toBe('a\\;b\\,c\\\\d\\ne')

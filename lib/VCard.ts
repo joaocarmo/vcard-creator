@@ -84,7 +84,7 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addAddress()',
-      map: (options) => {
+      map: (checked) => {
         const {
           postOfficeBox = '',
           extended = '',
@@ -94,7 +94,7 @@ export default class VCard {
           postalCode = '',
           country = '',
           type = ['intl', 'postal', 'parcel', 'work'],
-        } = options
+        } = checked
 
         return {
           element: 'address',
@@ -157,8 +157,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addCompany()',
-      map: (options) => {
-        const { name, department = '' } = options
+      map: (checked) => {
+        const { name, department = '' } = checked
 
         return {
           element: 'company',
@@ -181,8 +181,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addEmail()',
-      map: (options) => {
-        const { address, type = [] } = options
+      map: (checked) => {
+        const { address, type = [] } = checked
 
         return {
           element: 'email',
@@ -207,13 +207,13 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addKey()',
-      map: (options) => {
+      map: (checked) => {
         // An undefined form key, such as `url: undefined`, selects no form
-        if (options.url !== undefined) {
-          return { element: 'key', valueType: 'uri', value: options.url }
+        if (checked.url !== undefined) {
+          return { element: 'key', valueType: 'uri', value: checked.url }
         }
 
-        const rawMime = options.mime ?? 'PGP'
+        const rawMime = checked.mime ?? 'PGP'
         assertString({ value: rawMime, label: `${PROPERTIES.key.label} TYPE` })
         const mime = trimHttpWhitespace(rawMime)
         // RFC 2426 allows no empty key type, so a mime that is empty after
@@ -223,16 +223,16 @@ export default class VCard {
             ? []
             : [{ kind: 'single', name: 'TYPE', value: mime, upper: true }]
 
-        if (options.text !== undefined) {
+        if (checked.text !== undefined) {
           return {
             element: 'key',
             valueType: 'text',
-            value: options.text,
+            value: checked.text,
             params,
           }
         }
 
-        return { element: 'key', value: options.key, params }
+        return { element: 'key', value: checked.key, params }
       },
     })
   }
@@ -310,14 +310,14 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addName()',
-      map: (options) => {
+      map: (checked) => {
         const {
           familyName = '',
           givenName = '',
           additionalNames = '',
           honorificPrefix = '',
           honorificSuffix = '',
-        } = options
+        } = checked
 
         const inputs: PropertyInput[] = [
           {
@@ -421,8 +421,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addPhoneNumber()',
-      map: (options) => {
-        const { number, type = [] } = options
+      map: (checked) => {
+        const { number, type = [] } = checked
 
         // Plain JavaScript callers can pass null or undefined, which would be
         // written as text
@@ -457,7 +457,7 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addLogo()',
-      map: (options) => toMediaInput('logo', options),
+      map: (checked) => toMediaInput('logo', checked),
     })
   }
 
@@ -471,7 +471,7 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addPhoto()',
-      map: (options) => toMediaInput('photo', options),
+      map: (checked) => toMediaInput('photo', checked),
     })
   }
 
@@ -488,8 +488,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addUrl()',
-      map: (options) => {
-        const { url, type = [] } = options
+      map: (checked) => {
+        const { url, type = [] } = checked
 
         return {
           element: 'url',
@@ -511,8 +511,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addSocial()',
-      map: (options) => {
-        const { url, type, user = '' } = options
+      map: (checked) => {
+        const { url, type, user = '' } = checked
 
         const socialParams: ParamSpec[] = []
         const imppParams: ParamSpec[] = []
@@ -549,8 +549,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addImpp()',
-      map: (options) => {
-        const { uri, serviceType = '' } = options
+      map: (checked) => {
+        const { uri, serviceType = '' } = checked
 
         return {
           element: 'impp',
@@ -674,8 +674,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addLabel()',
-      map: (options) => {
-        const { label, type = ['intl', 'postal', 'parcel', 'work'] } = options
+      map: (checked) => {
+        const { label, type = ['intl', 'postal', 'parcel', 'work'] } = checked
 
         return {
           element: 'label',
@@ -713,8 +713,8 @@ export default class VCard {
     return this.storeProperties({
       options,
       methodName: 'addCustomProperty()',
-      map: (options) => {
-        const { name, value, params = '', group } = options
+      map: (checked) => {
+        const { name, value, params = '', group } = checked
 
         assertName({ value: name, label: 'Property name' })
         const upperName = name.toUpperCase()
@@ -761,7 +761,7 @@ export default class VCard {
       const valueType = input.valueType ?? spec.valueType
       const label = input.label ?? spec.label
 
-      const value = VALUE_PIPELINES[valueType](input.value, label)
+      const formatted = VALUE_PIPELINES[valueType](input.value, label)
       const key = buildKey({
         name: input.name ?? spec.name,
         valueType,
@@ -776,7 +776,12 @@ export default class VCard {
         assertName({ value: input.group, label: `${label} group` })
       }
 
-      return { element: input.element, key, value, group: input.group }
+      return {
+        element: input.element,
+        key,
+        value: formatted,
+        group: input.group,
+      }
     })
 
     // A copy, so 2 inputs of the same single element in 1 call also throw

@@ -19,27 +19,28 @@
     "node": ">=18"
   },
   "scripts": {
-    "build:lib": "tsc -p tsconfig.build.json",
     "build": "pnpm clean && pnpm build:lib",
+    "build:lib": "tsc -p tsconfig.build.json",
+    "check": "pnpm lint && pnpm pretty && pnpm type-check && pnpm build && pnpm test:coverage && pnpm test:functional && pnpm test:smoke",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "lint:fix": "oxlint --fix",
     "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "prepare": "husky",
-    "pretty:fix": "prettier --write .",
-    "pretty": "prettier --check .",
+    "pretty": "oxfmt --check",
+    "pretty:fix": "oxfmt",
+    "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:functional": "tsc -p test/functional && vitest run --config vitest.functional.config.ts",
     "test:smoke": "node test/smoke/node.mjs",
-    "test:unit": "vitest run",
     "type-check": "tsc --noEmit",
     "version:set": "node scripts/set-version.mjs"
   },
   "lint-staged": {
     "*.{js,mjs,ts}": [
       "oxlint --fix",
-      "prettier --write"
+      "oxfmt"
     ],
-    "*.{json,md,yml,yaml}": "prettier --write"
+    "*.{json,md,yml,yaml}": "oxfmt"
   },
   "repository": {
     "type": "git",
@@ -64,8 +65,8 @@
     "@vitest/coverage-v8": "^5.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
-    "oxlint": "^1.93.0",
-    "prettier": "^3.10.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"

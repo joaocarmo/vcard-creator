@@ -208,6 +208,21 @@ describe('assertUri()', () => {
   )
 })
 
+const pad = (value: number, length: number) =>
+  String(value).padStart(length, '0')
+
+const dateExists = (value: string) => {
+  try {
+    Temporal.PlainDate.from(value, { overflow: 'reject' })
+    return true
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return false
+    }
+    throw error
+  }
+}
+
 describe('isRfcDateOrDateTime()', () => {
   it.each([
     '1990-05-15',
@@ -263,8 +278,6 @@ describe('isRfcDateOrDateTime()', () => {
       )
     }
 
-    const pad = (value: number, length: number) =>
-      String(value).padStart(length, '0')
     // A full 400-year leap cycle, plus the century years and the last year
     const years = [
       ...Array.from({ length: 401 }, (_, year) => year),
@@ -273,17 +286,6 @@ describe('isRfcDateOrDateTime()', () => {
       2100,
       9999,
     ]
-    const dateExists = (value: string) => {
-      try {
-        Temporal.PlainDate.from(value, { overflow: 'reject' })
-        return true
-      } catch (error) {
-        if (error instanceof RangeError) {
-          return false
-        }
-        throw error
-      }
-    }
 
     const mismatches: string[] = []
     for (const year of years) {
